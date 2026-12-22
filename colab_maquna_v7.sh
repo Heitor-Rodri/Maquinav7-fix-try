@@ -119,7 +119,7 @@ if [ ! /usr/games/sunshine ]; then
                 if command -v pigz &>/dev/null; then
                     DECOMPRESS="pigz -dc"
                 fi
-                if $DECOMPRESS /tmp/t4packages.tar.gz | tar -xv -C / 2>&1 | tail -5; && [ -f usr/games/sunshine ] then
+                if $DECOMPRESS /tmp/t4packages.tar.gz | tar -xv -C / 2>&1 | tail -5 && [ -f usr/games/sunshine ]; then
                     echo "achou"
                     echo "[V7] T4 packages extracted successfully."
                     rm -f /tmp/t4packages.tar.gz
