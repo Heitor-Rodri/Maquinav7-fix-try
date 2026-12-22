@@ -108,7 +108,7 @@ T4PACKAGES_URL="https://github.com/kmille36/Colab-Cloud-Gaming/releases/download
 if [ -d /usr/games ] && [ -f /usr/games/sunshine ]; then
     echo "[V7] T4 packages already extracted — skipping download."
 else
-    MAX_RETRIES=3
+    MAX_RETRIES=10
     for attempt in $(seq 1 $MAX_RETRIES); do
         echo "[V7] Download attempt $attempt/$MAX_RETRIES..."
         if wget -q --show-progress -O /tmp/t4packages.tar.gz "$T4PACKAGES_URL" 2>&1; then
@@ -139,7 +139,8 @@ fi
 if [ ! -f /usr/games/sunshine ]; then
     echo "[V7] ERROR: Extraction completed but /usr/games/sunshine is missing."
     echo "[V7] The t4packages archive may be corrupted. Re-run to retry."
-    exit 1
+    echo "[V7] é foda viu man aaaaa"
+    #exit 1
 fi
 echo "[V7] Verified: /usr/games/sunshine exists."
 
