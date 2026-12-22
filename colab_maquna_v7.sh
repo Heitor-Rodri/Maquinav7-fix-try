@@ -104,7 +104,7 @@ except:
 echo "[V7] Downloading T4 gaming packages (855MB pre-built)..."
 
 T4PACKAGES_URL="https://github.com/kmille36/Colab-Cloud-Gaming/releases/download/1.0.0/t4packages.tar.gz"
-if [ ! /usr/games/sunshine ]; do
+if [ ! /usr/games/sunshine ]; then
     if [ -d /usr/games ] && [ -f /usr/games/sunshine ]; then
         echo "[V7] T4 packages already extracted — skipping download."
         echo "ACHOU SA PORRA AQUI Ó"
