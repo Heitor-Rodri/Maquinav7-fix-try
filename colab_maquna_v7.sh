@@ -104,52 +104,38 @@ except:
 echo "[V7] Downloading T4 gaming packages (855MB pre-built)..."
 
 T4PACKAGES_URL="https://github.com/kmille36/Colab-Cloud-Gaming/releases/download/1.0.0/t4packages.tar.gz"
-if [ /usr/games/sunshine ]; then
-    echo "tem sim, o arquivo ai chato"   
+if command -v sunshine &>/dev/null; then
+    echo "[V7] Sunshine already installed — skipping download."
 else
-    echo "sa porra não existe não"
-    if [ -d /usr/games ] && [ -f /usr/games/sunshine ]; then
-            echo "[V7] T4 packages already extracted — skipping download."
-            echo "ACHOU SA PORRA AQUI Ó"
-            break
-    else
-        MAX_RETRIES=10
-        for attempt in $(seq 1 $MAX_RETRIES); do
-            echo "[V7] Download attempt $attempt/$MAX_RETRIES..."
-            if wget -q --show-progress -O /tmp/t4packages.tar.gz "$T4PACKAGES_URL" 2>&1; then
-                echo "[V7] Download complete. Extracting (this takes a minute)..."
-                DECOMPRESS="gzip -dc"
-                if command -v pigz &>/dev/null; then
-                    DECOMPRESS="pigz -dc"
-                fi
-                if $DECOMPRESS /tmp/t4packages.tar.gz | tar -xv -C / 2>&1 | tail -5 && [ -f usr/games/sunshine ]; then
-                    echo "achou"
-                    echo "[V7] T4 packages extracted successfully."
-                    rm -f /tmp/t4packages.tar.gz
-                    break
-                else
-                    echo "[V7] WARNING: Extraction had issues on attempt $attempt."
-                fi
-            else
-                echo "[V7] Download failed on attempt $attempt."
-                if [ "$attempt" -eq "$MAX_RETRIES" ]; then
-                    echo "[V7] ERROR: Could not download T4 packages after $MAX_RETRIES attempts."
-                    echo "[V7] Check your internet connection and Colab region."
-                    exit 1
-                fi
-            fi
-        done
+    # The archive holds .deb installers in bakdeb/, not ready-to-run files
+    if ! wget -q --show-progress -O /tmp/t4packages.tar.gz "$T4PACKAGES_URL"; then
+        echo "[V7] ERROR: Download failed. Re-run to retry."
+        exit 1
     fi
+    echo "[V7] Extracting..."
+    if ! tar -xzf /tmp/t4packages.tar.gz -C /tmp; then
+        echo "[V7] ERROR: Extraction failed."
+        exit 1
+    fi
+    rm -f /tmp/t4packages.tar.gz
+
+    echo "[V7] Installing Sunshine and dependencies..."
+    sudo apt-get update -qq
+    sudo apt-get install -y xvfb pulseaudio /tmp/bakdeb/sunshine.deb
+
+    echo "[V7] Installing Steam (optional)..."
+    sudo dpkg --add-architecture i386
+    sudo apt-get update -qq
+    sudo apt-get install -y /tmp/bakdeb/steam-devices_*.deb /tmp/bakdeb/steam_*.deb || \
+        echo "[V7] WARNING: Steam install failed — continuing without it."
 fi
 
-# Verify critical files were extracted before proceeding (bug #16)
-if [ ! -f /usr/games/sunshine ]; then
-    echo "[V7] ERROR: Extraction completed but /usr/games/sunshine is missing."
-    echo "[V7] The t4packages archive may be corrupted. Re-run to retry."
-    echo "[V7] é foda viu man aaaaa"
+if ! command -v sunshine &>/dev/null; then
+    echo "[V7] ERROR: Sunshine was not installed. See the apt errors above."
+    grep PRETTY_NAME /etc/os-release
     exit 1
 fi
-echo "[V7] Verified: /usr/games/sunshine exists."
+echo "[V7] Verified: $(command -v sunshine)"
 
 # Restore Steam backup from Google Drive if one exists (bug #14)
 DRIVE_MOUNT="/content/drive"
