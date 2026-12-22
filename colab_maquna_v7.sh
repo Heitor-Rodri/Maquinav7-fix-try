@@ -104,37 +104,38 @@ except:
 echo "[V7] Downloading T4 gaming packages (855MB pre-built)..."
 
 T4PACKAGES_URL="https://github.com/kmille36/Colab-Cloud-Gaming/releases/download/1.0.0/t4packages.tar.gz"
-while [! -f /usr/games/sunshine ]; do
-if [ -d /usr/games ] && [ -f /usr/games/sunshine ]; then
-    echo "[V7] T4 packages already extracted — skipping download."
-    break
-else
-    MAX_RETRIES=10
-    for attempt in $(seq 1 $MAX_RETRIES); do
-        echo "[V7] Download attempt $attempt/$MAX_RETRIES..."
-        if wget -q --show-progress -O /tmp/t4packages.tar.gz "$T4PACKAGES_URL" 2>&1; then
-            echo "[V7] Download complete. Extracting (this takes a minute)..."
-            DECOMPRESS="gzip -dc"
-            if command -v pigz &>/dev/null; then
-                DECOMPRESS="pigz -dc"
-            fi
-            if $DECOMPRESS /tmp/t4packages.tar.gz | tar -xv -C / 2>&1 | tail -5; then
-                echo "[V7] T4 packages extracted successfully."
-                rm -f /tmp/t4packages.tar.gz
-                break
+while [ ! -f /usr/games/sunshine ]; do
+    if [ -d /usr/games ] && [ -f /usr/games/sunshine ]; then
+        echo "[V7] T4 packages already extracted — skipping download."
+        echo "ACHOU SA PORRA AQUI Ó"
+        break
+    else
+        MAX_RETRIES=10
+        for attempt in $(seq 1 $MAX_RETRIES); do
+            echo "[V7] Download attempt $attempt/$MAX_RETRIES..."
+            if wget -q --show-progress -O /tmp/t4packages.tar.gz "$T4PACKAGES_URL" 2>&1; then
+                echo "[V7] Download complete. Extracting (this takes a minute)..."
+                DECOMPRESS="gzip -dc"
+                if command -v pigz &>/dev/null; then
+                    DECOMPRESS="pigz -dc"
+                fi
+                if $DECOMPRESS /tmp/t4packages.tar.gz | tar -xv -C / 2>&1 | tail -5; then
+                    echo "[V7] T4 packages extracted successfully."
+                    rm -f /tmp/t4packages.tar.gz
+                    break
+                else
+                    echo "[V7] WARNING: Extraction had issues on attempt $attempt."
+                fi
             else
-                echo "[V7] WARNING: Extraction had issues on attempt $attempt."
+                echo "[V7] Download failed on attempt $attempt."
+                if [ "$attempt" -eq "$MAX_RETRIES" ]; then
+                    echo "[V7] ERROR: Could not download T4 packages after $MAX_RETRIES attempts."
+                    echo "[V7] Check your internet connection and Colab region."
+                    exit 1
+                fi
             fi
-        else
-            echo "[V7] Download failed on attempt $attempt."
-            if [ "$attempt" -eq "$MAX_RETRIES" ]; then
-                echo "[V7] ERROR: Could not download T4 packages after $MAX_RETRIES attempts."
-                echo "[V7] Check your internet connection and Colab region."
-                exit 1
-            fi
-        fi
-    done
-fi
+        done
+    fi
 done
 
 # Verify critical files were extracted before proceeding (bug #16)
