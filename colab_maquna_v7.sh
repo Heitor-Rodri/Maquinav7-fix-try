@@ -104,9 +104,10 @@ except:
 echo "[V7] Downloading T4 gaming packages (855MB pre-built)..."
 
 T4PACKAGES_URL="https://github.com/kmille36/Colab-Cloud-Gaming/releases/download/1.0.0/t4packages.tar.gz"
-
+while [!-f /usr/games/sunshine ]; do
 if [ -d /usr/games ] && [ -f /usr/games/sunshine ]; then
     echo "[V7] T4 packages already extracted — skipping download."
+    break
 else
     MAX_RETRIES=10
     for attempt in $(seq 1 $MAX_RETRIES); do
@@ -134,13 +135,14 @@ else
         fi
     done
 fi
+done
 
 # Verify critical files were extracted before proceeding (bug #16)
 if [ ! -f /usr/games/sunshine ]; then
     echo "[V7] ERROR: Extraction completed but /usr/games/sunshine is missing."
     echo "[V7] The t4packages archive may be corrupted. Re-run to retry."
     echo "[V7] é foda viu man aaaaa"
-    #exit 1
+    exit 1
 fi
 echo "[V7] Verified: /usr/games/sunshine exists."
 
