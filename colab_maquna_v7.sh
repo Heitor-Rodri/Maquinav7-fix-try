@@ -104,11 +104,14 @@ except:
 echo "[V7] Downloading T4 gaming packages (855MB pre-built)..."
 
 T4PACKAGES_URL="https://github.com/kmille36/Colab-Cloud-Gaming/releases/download/1.0.0/t4packages.tar.gz"
-if [ ! /usr/games/sunshine ]; then
+if [ /usr/games/sunshine ]; then
+    echo "tem sim, o arquivo ai chato"   
+else
+    echo "sa porra não existe não"
     if [ -d /usr/games ] && [ -f /usr/games/sunshine ]; then
-        echo "[V7] T4 packages already extracted — skipping download."
-        echo "ACHOU SA PORRA AQUI Ó"
-        break
+            echo "[V7] T4 packages already extracted — skipping download."
+            echo "ACHOU SA PORRA AQUI Ó"
+            break
     else
         MAX_RETRIES=10
         for attempt in $(seq 1 $MAX_RETRIES); do
